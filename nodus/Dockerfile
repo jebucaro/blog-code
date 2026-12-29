@@ -1,8 +1,8 @@
 # Multi-stage Dockerfile for Nodus Streamlit App with UV
-# Base image: Python 3.12-slim
+# Base image: Python 3.13-slim
 
 # ==================== Builder Stage ====================
-FROM python:3.12-slim AS builder
+FROM python:3.13-slim AS builder
 
 # Copy UV binary from official image
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
@@ -26,7 +26,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
 # ==================== Runtime Stage ====================
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 # Install curl for health checks
 RUN apt-get update && apt-get install -y \

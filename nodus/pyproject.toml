@@ -5,13 +5,13 @@ description = "Add your description here"
 readme = "README.md"
 authors = [
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
-    "google-genai>=3.2.0",
-    "pydantic>=2.14.1",
-    "pydantic-settings>=2.16.3",
+    "google-genai>=3.12.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
     "pyvis>=0.3.2",
-    "streamlit>=1.67.0",
+    "streamlit>=1.69.0",
 ]
 
 [project.scripts]
@@ -38,7 +38,7 @@ source = ["src/nodus"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py313"
 
 [[tool.mypy.overrides]]
 module = "pyvis.*"

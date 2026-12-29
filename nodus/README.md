@@ -7,7 +7,7 @@ A knowledge graph extraction and visualization system powered by Google Gemini A
 - **AI-Powered Extraction**: Uses Google Gemini API to intelligently extract nodes (entities) and relationships from text
 - **Interactive Visualizations**: Creates dynamic, explorable graph visualizations using PyVis
 - **Transcript Mode**: Turn meetings, videos and podcasts into a graph of who said what, with decisions and action items
-- **Multiple Model Support**: Choose from curated Gemini models (Flash-Lite, Hydrogen, Carbon) based on your needs
+- **Multiple Model Support**: Choose from curated Gemini models (Flash-Lite, Helium, Neon, Carbon) based on your needs
 - **File Upload**: Load text files directly or paste text manually
 - **Export Capabilities**: Download visualizations as HTML or raw data as JSON
 - **Real-time Statistics**: View node/relationship counts and type distributions
@@ -16,7 +16,7 @@ A knowledge graph extraction and visualization system powered by Google Gemini A
 
 ## Prerequisites
 
-- **Python**: 3.12 or higher
+- **Python**: 3.13 or higher
 - **UV Package Manager**: [Install UV](https://docs.astral.sh/uv/getting-started/installation/)
 - **Google Gemini API Key**: [Get your API key](https://ai.google.dev/)
 
@@ -45,7 +45,7 @@ Create a `.env` file in the project root:
 GEMINI_API_KEY=your_gemini_api_key_here
 
 # Optional (defaults shown)
-GEMINI_MODEL=gemini-4-hydrogen
+GEMINI_MODEL=gemini-helium
 THINKING_LEVEL=default
 INPUT_TYPE=document
 VIZ_THEME=dark
@@ -73,16 +73,21 @@ This will:
 1. **Enter API Key**: Paste your Gemini API key in the sidebar (if not in `.env`)
 2. **Select Model**: Choose from:
    - `gemini-3.5-flash-lite` - Fastest, most cost-effective
-   - `gemini-4-hydrogen` - Balanced performance (default)
+   - `gemini-helium` - Fast and token-efficient, good for everyday texts (default)
+   - `gemini-4-neon` - Frontier-level intelligence with fast completion (paid tier only)
    - `gemini-4-carbon` - Most capable, deepest reasoning (paid tier only)
 3. **Choose an Input Type**: `Document` (default) or `Transcript (meeting, video,
    podcast)`. See [Transcripts](#transcripts). In Transcript mode the "Use executive
    summary to build knowledge graph" checkbox is disabled, because the summary drops
    who said what; the summary itself is still shown.
 4. **Pick a Thinking Level** (optional): "Model default" uses each model's built-in
-   thinking level; Low/Medium/High trade speed for extraction quality. The built-in
-   level is High on `gemini-4-hydrogen`, Medium on `gemini-4-carbon` and Minimal on
-   `gemini-3.5-flash-lite`. The setting applies to knowledge graph extraction only:
+   thinking level; Minimal/Low/Medium/High/Extra high trade speed for extraction quality.
+   Only the levels the selected model supports are listed (see the table below). The
+   built-in level is High on `gemini-helium` and `gemini-4-neon`, Medium on
+   `gemini-4-carbon` and Minimal on `gemini-3.5-flash-lite`. Extra high can overthink
+   simple extraction, so prefer High or lower. If you switch to a model that does not
+   support the selected level, it resets to "Model default". The setting applies to
+   knowledge graph extraction only:
    the executive summary and chat always use the model's built-in level. Picking
    Low or Medium on the default model makes the graph extraction call cheaper.
    The sidebar's "Use executive summary to build knowledge graph" checkbox is **off**
@@ -177,13 +182,18 @@ Nodus/
 
 ### Available Models
 
-The application supports three curated Gemini models:
+The application supports four curated Gemini models, listed fastest to most capable:
 
-| Model | Best For | Speed | Cost |
-|-------|----------|-------|------|
-| `gemini-3.5-flash-lite` | Quick extractions, small texts | Fastest | Lowest |
-| `gemini-4-hydrogen` | Balanced performance (default) | Fast | Medium |
-| `gemini-4-carbon` | Complex texts, high accuracy (paid tier only) | Slower | Highest |
+| Model | Best For | Thinking levels | Free tier |
+|-------|----------|-----------------|-----------|
+| `gemini-3.5-flash-lite` | Quick extractions, small texts, lowest cost | minimal (default), low, medium, high | Yes |
+| `gemini-helium` | Everyday texts, balanced speed and quality (default) | minimal, low, medium, high (default), xhigh | Yes |
+| `gemini-4-neon` | Complex texts that need frontier-level reasoning, fast | low, medium, high (default), xhigh | No |
+| `gemini-4-carbon` | The hardest texts, highest accuracy | low, medium (default), high | No |
+
+If `GEMINI_MODEL` names a model that is not in this list (for example the retired
+`gemini-4-hydrogen`), the app falls back to `gemini-helium`. Setting `THINKING_LEVEL` to a
+level the configured model does not support is rejected at startup.
 
 ### Transcripts
 
@@ -288,7 +298,7 @@ documents, but each follow-up request is billed for its input again.
 
 ## Docker Deployment
 
-Nodus includes a production-ready Dockerfile using UV and Python 3.12-slim:
+Nodus includes a production-ready Dockerfile using UV and Python 3.13-slim:
 
 ```bash
 # 1. Ensure Docker Desktop is running, then build the image

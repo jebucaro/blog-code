@@ -2,7 +2,7 @@
 // README at: https://github.com/devcontainers/templates/tree/main/src/python
 {
 	"name": "Nodus",
-	"image": "mcr.microsoft.com/devcontainers/python:3-3.12-trixie",
+	"image": "mcr.microsoft.com/devcontainers/python:3-3.13-trixie",
 
 	"features": {
 		"ghcr.io/devcontainer-community/devcontainer-features/astral.sh-uv:1": {}

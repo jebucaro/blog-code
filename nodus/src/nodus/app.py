@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 import uuid
 
 import streamlit as st
@@ -9,7 +9,13 @@ from nodus.errors import ExtractionError
 from nodus.extractor import GeminiExtractor
 from nodus.models import KnowledgeGraph, sort_relationships
 from nodus.repair import repair_graph
-from nodus.settings import AVAILABLE_MODELS, DEFAULT_MODEL, MAX_INPUT_LENGTH, Settings
+from nodus.settings import (
+    AVAILABLE_MODELS,
+    DEFAULT_MODEL,
+    MAX_INPUT_LENGTH,
+    Settings,
+    thinking_levels_for,
+)
 from nodus.visualizer import GraphVisualizer
 
 logger = logging.getLogger(__name__)
@@ -41,12 +47,19 @@ INPUT_TYPE_OPTIONS = {
     "Transcript (meeting, video, podcast)": "transcript",
 }
 
-THINKING_LEVEL_OPTIONS = {
-    "Model default": "default",
-    "Low": "low",
-    "Medium": "medium",
-    "High": "high",
+THINKING_LEVEL_LABELS = {
+    "default": "Model default",
+    "minimal": "Minimal",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "xhigh": "Extra high",
 }
+
+
+def thinking_level_options(model: str) -> dict[str, str]:
+    """Sidebar label -> level for the thinking levels the model supports."""
+    return {THINKING_LEVEL_LABELS[level]: level for level in thinking_levels_for(model)}
 
 
 class StreamlitApp:
@@ -111,7 +124,11 @@ class StreamlitApp:
                 "Model",
                 options=AVAILABLE_MODELS,
                 index=AVAILABLE_MODELS.index(current_model),
-                help="Choose the Gemini model for knowledge graph extraction.",
+                help=(
+                    "Choose the Gemini model for knowledge graph extraction. Models are "
+                    "listed from fastest to most capable. gemini-4-neon is not available "
+                    "on the Gemini API free tier."
+                ),
             )
 
             input_labels = list(INPUT_TYPE_OPTIONS)
@@ -165,13 +182,15 @@ class StreamlitApp:
                     help=summary_help,
                 )
 
-            thinking_labels = list(THINKING_LEVEL_OPTIONS)
+            model = st.session_state['settings'].gemini_model
+            level_options = thinking_level_options(model)
             current_level = st.session_state['settings'].thinking_level
-            current_index = next(
-                (i for i, label in enumerate(thinking_labels)
-                 if THINKING_LEVEL_OPTIONS[label] == current_level),
-                0,
-            )
+            level_was_reset = current_level not in level_options.values()
+            if level_was_reset:
+                reset_from = THINKING_LEVEL_LABELS.get(current_level, current_level)
+                current_level = "default"
+            thinking_labels = list(level_options)
+            current_index = list(level_options.values()).index(current_level)
             selected_label = st.sidebar.selectbox(
                 "Thinking level",
                 options=thinking_labels,
@@ -179,14 +198,20 @@ class StreamlitApp:
                 help=(
                     "Controls how much reasoning Gemini uses during knowledge graph "
                     "extraction. Higher levels are more accurate but slower and cost more. "
-                    "'Model default' uses each model's built-in level: High on "
-                    "gemini-4-hydrogen, Medium on gemini-4-carbon, Minimal on "
-                    "gemini-3.5-flash-lite. The executive summary and chat always use "
-                    "the built-in level."
+                    "Only levels the selected model supports are listed. 'Model default' "
+                    "uses each model's built-in level: High on gemini-helium and "
+                    "gemini-4-neon, Medium on gemini-4-carbon, Minimal on "
+                    "gemini-3.5-flash-lite. 'Extra high' can overthink simple extraction "
+                    "and use up the output limit, so prefer High or lower for most texts. "
+                    "The executive summary and chat always use the built-in level."
                 ),
             )
-            st.session_state['settings'].thinking_level = THINKING_LEVEL_OPTIONS[selected_label]
-
+            st.session_state['settings'].thinking_level = level_options[selected_label]
+            if level_was_reset:
+                st.sidebar.caption(
+                    f"Thinking level reset to Model default: {model} does not "
+                    f"support {reset_from}."
+                )
             st.caption(
                 "Nodus extracts entities and relationships from text using Gemini. "
                 "Paste text or upload a file, then click Extract."

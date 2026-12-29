@@ -4,32 +4,54 @@ from nodus.settings import (
     AVAILABLE_MODELS,
     DEFAULT_MODEL,
     INPUT_TYPES,
+    MODEL_THINKING_LEVELS,
     THINKING_LEVELS,
     Settings,
+    thinking_levels_for,
 )
 
 
 class TestModelLineup:
     def test_available_models(self):
+        # Ordered fastest -> most capable.
         assert AVAILABLE_MODELS == [
             "gemini-3.5-flash-lite",
-            "gemini-4-hydrogen",
+            "gemini-helium",
+            "gemini-4-neon",
             "gemini-4-carbon",
         ]
 
     def test_default_model_is_available(self):
-        assert DEFAULT_MODEL == "gemini-4-hydrogen"
+        assert DEFAULT_MODEL == "gemini-helium"
         assert DEFAULT_MODEL in AVAILABLE_MODELS
 
-    @pytest.mark.parametrize("removed", ["gemini-3.8-flash", "gemini-4-argon"])
+    @pytest.mark.parametrize(
+        "removed", ["gemini-3.8-flash", "gemini-4-argon", "gemini-4-hydrogen"]
+    )
     def test_removed_models_not_offered(self, removed):
         # Removed IDs must stay out of the picker; app.py falls back to DEFAULT_MODEL for them.
         assert removed not in AVAILABLE_MODELS
 
-    def test_thinking_levels_valid_on_every_model(self):
-        # "minimal" is rejected by Gemini 4 models; "xhigh" only exists on Hydrogen.
-        assert "minimal" not in THINKING_LEVELS
-        assert "xhigh" not in THINKING_LEVELS
+    def test_every_model_has_thinking_levels(self):
+        assert set(MODEL_THINKING_LEVELS) == set(AVAILABLE_MODELS)
+
+    def test_thinking_levels_are_ordered_and_complete(self):
+        assert THINKING_LEVELS == ["default", "minimal", "low", "medium", "high", "xhigh"]
+
+    @pytest.mark.parametrize(
+        ("model", "expected"),
+        [
+            ("gemini-3.5-flash-lite", ["default", "minimal", "low", "medium", "high"]),
+            ("gemini-helium", ["default", "minimal", "low", "medium", "high", "xhigh"]),
+            ("gemini-4-neon", ["default", "low", "medium", "high", "xhigh"]),
+            ("gemini-4-carbon", ["default", "low", "medium", "high"]),
+        ],
+    )
+    def test_thinking_levels_per_model(self, model, expected):
+        assert thinking_levels_for(model) == expected
+
+    def test_unknown_model_only_offers_default_level(self):
+        assert thinking_levels_for("gemini-4-hydrogen") == ["default"]
 
 
 class TestSettings:
@@ -60,9 +82,6 @@ class TestSettings:
         monkeypatch.delenv("USE_THINKING", raising=False)
         settings = Settings(_env_file=None)
         assert "use_thinking" not in type(settings).model_fields
-
-    def test_thinking_levels_constant(self):
-        assert THINKING_LEVELS == ["default", "low", "medium", "high"]
 
 
 class TestInputType:

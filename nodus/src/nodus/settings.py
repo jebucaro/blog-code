@@ -1,23 +1,36 @@
 from dotenv import find_dotenv
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Curated list of Gemini models suitable for knowledge graph extraction,
-# ordered fastest -> most capable
+# ordered fastest -> most capable. gemini-4-neon is not available on the free tier.
 AVAILABLE_MODELS = [
     "gemini-3.5-flash-lite",
-    "gemini-4-hydrogen",
+    "gemini-helium",
+    "gemini-4-neon",
     "gemini-4-carbon",
 ]
 
-DEFAULT_MODEL = "gemini-4-hydrogen"
+DEFAULT_MODEL = "gemini-helium"
 
-# Thinking levels the app exposes. "default" sends no thinking config, so each
-# model uses its built-in level (HIGH on gemini-4-hydrogen, MEDIUM on
-# gemini-4-carbon, MINIMAL on gemini-3.5-flash-lite). MINIMAL is not offered
-# because Gemini 4 models reject it; XHIGH is not offered because only
-# gemini-4-hydrogen accepts it.
-THINKING_LEVELS = ["default", "low", "medium", "high"]
+# Every thinking level the app can send, least to most reasoning. "default" sends no
+# thinking config, so each model uses its built-in level (minimal on gemini-3.5-flash-lite,
+# high on gemini-helium and gemini-4-neon, medium on gemini-4-carbon).
+THINKING_LEVELS = ["default", "minimal", "low", "medium", "high", "xhigh"]
+
+# Levels each model accepts (https://aistudio.google.com/docs/thinking). The API rejects
+# the others, so the sidebar only offers these and Settings validates the combination.
+MODEL_THINKING_LEVELS = {
+    "gemini-3.5-flash-lite": ["default", "minimal", "low", "medium", "high"],
+    "gemini-helium": ["default", "minimal", "low", "medium", "high", "xhigh"],
+    "gemini-4-neon": ["default", "low", "medium", "high", "xhigh"],
+    "gemini-4-carbon": ["default", "low", "medium", "high"],
+}
+
+
+def thinking_levels_for(model: str) -> list[str]:
+    """Thinking levels supported by a model; unknown models only get "default"."""
+    return list(MODEL_THINKING_LEVELS.get(model, ["default"]))
 
 # Input types the app supports. "transcript" tracks who said what in
 # meetings, videos and podcasts.
@@ -64,3 +77,14 @@ class Settings(BaseSettings):
                 f"input_type must be one of {INPUT_TYPES}, got '{v}'"
             )
         return normalized
+
+    @model_validator(mode='after')
+    def validate_thinking_level_for_model(self) -> 'Settings':
+        # Models the app no longer offers are skipped: app.py falls back to DEFAULT_MODEL.
+        supported = MODEL_THINKING_LEVELS.get(self.gemini_model)
+        if supported is not None and self.thinking_level not in supported:
+            raise ValueError(
+                f"thinking_level '{self.thinking_level}' is not supported by "
+                f"{self.gemini_model}; choose one of {supported}"
+            )
+        return self

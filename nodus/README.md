@@ -1,42 +1,52 @@
 # Nodus
 
-A knowledge graph extraction and visualization system powered by Google Gemini AI. Nodus extracts structured entities and relationships from unstructured text and creates interactive, explorable graph visualizations.
+Nodus uses Google Gemini to extract entities and relationships from text, and draws them as an
+interactive graph.
+
+## Start here
+
+If knowledge graphs are new to you, read these before the app code.
+
+1. [`docs/CONCEPTS.md`](docs/CONCEPTS.md) explains nodes, relationships and the pipeline on one page.
+2. [`notebooks/01_knowledge_graph_basics.ipynb`](notebooks/01_knowledge_graph_basics.ipynb) builds a
+   graph from text with one Gemini call. It does not import `nodus`. Run `uv sync --dev`, then
+   `uv run jupyter lab`. The notebook reads `GEMINI_API_KEY` from your environment or `.env`, and
+   asks for it if neither has it.
+
+The notebook's sample texts are in [`examples/`](examples/).
 
 ## Features
 
-- **AI-Powered Extraction**: Uses Google Gemini API to intelligently extract nodes (entities) and relationships from text
-- **Interactive Visualizations**: Creates dynamic, explorable graph visualizations using PyVis
-- **Transcript Mode**: Turn meetings, videos and podcasts into a graph of who said what, with decisions and action items
-- **Multiple Model Support**: Choose from curated Gemini models (Flash-Lite, Helium, Neon, Carbon) based on your needs
-- **File Upload**: Load text files directly or paste text manually
-- **Export Capabilities**: Download visualizations as HTML or raw data as JSON
-- **Real-time Statistics**: View node/relationship counts and type distributions
-- **Semantic Deduplication**: Automatically removes duplicate relationships for clean graphs
-- **Streamlit Web Interface**: User-friendly web application with tabbed results view
+- Gemini extracts nodes (entities) and relationships from text.
+- PyVis draws a graph you can explore.
+- Transcript mode turns meetings, videos and podcasts into a graph of who said what, with decisions
+  and action items.
+- You can choose between Flash-Lite, Helium, Neon and Carbon models.
+- You can upload a text file or paste text.
+- You can download the graph as HTML or the data as JSON.
+- The app counts nodes and relationships by type.
+- Nodus removes duplicate relationships.
+- The web interface is a Streamlit app that shows results in tabs.
 
 ## Prerequisites
 
-- **Python**: 3.13 or higher
-- **UV Package Manager**: [Install UV](https://docs.astral.sh/uv/getting-started/installation/)
-- **Google Gemini API Key**: [Get your API key](https://ai.google.dev/)
+- Python 3.13 or higher
+- [uv](https://docs.astral.sh/uv/getting-started/installation/), a Python package manager
+- A [Google Gemini API key](https://ai.google.dev/)
 
 ## Installation
 
-### 1. Install Dependencies with UV
-
-UV is a fast Python package manager that handles virtual environments automatically.
+### 1. Install dependencies with uv
 
 ```bash
-# Install all dependencies (UV will create a virtual environment automatically)
+# Install all dependencies. uv creates the virtual environment.
 uv sync
 ```
 
-This command:
-- Creates a virtual environment in `.venv/`
-- Installs all dependencies from `pyproject.toml`
-- Locks dependency versions in `uv.lock`
+This command creates a virtual environment in `.venv/`, installs the dependencies listed in
+`pyproject.toml` and records their versions in `uv.lock`.
 
-### 2. Configure Environment Variables
+### 2. Configure environment variables
 
 Create a `.env` file in the project root:
 
@@ -44,79 +54,69 @@ Create a `.env` file in the project root:
 # Required
 GEMINI_API_KEY=your_gemini_api_key_here
 
-# Optional (defaults shown)
+# Optional. These are the defaults.
 GEMINI_MODEL=gemini-helium
 THINKING_LEVEL=default
 INPUT_TYPE=document
 VIZ_THEME=dark
 ```
 
-Alternatively, you can enter the API key directly in the Streamlit sidebar when running the app.
+You can also enter the API key in the app's sidebar.
 
 ## Usage
 
-### Running the Web Application
-
-The primary interface is a Streamlit web application:
+### Run the web app
 
 ```bash
 uv run streamlit run src/nodus/main.py
 ```
 
-This will:
-1. Start the Streamlit server
-2. Open your default browser to `http://localhost:8501`
-3. Display the Nodus web interface
+Streamlit starts a server and opens `http://localhost:8501` in your browser.
 
-### Using the Web Interface
+### Use the web interface
 
-1. **Enter API Key**: Paste your Gemini API key in the sidebar (if not in `.env`)
-2. **Select Model**: Choose from:
-   - `gemini-3.5-flash-lite` - Fastest, most cost-effective
-   - `gemini-helium` - Fast and token-efficient, good for everyday texts (default)
-   - `gemini-4-neon` - Frontier-level intelligence with fast completion (paid tier only)
-   - `gemini-4-carbon` - Most capable, deepest reasoning (paid tier only)
-3. **Choose an Input Type**: `Document` (default) or `Transcript (meeting, video,
-   podcast)`. See [Transcripts](#transcripts). In Transcript mode the "Use executive
-   summary to build knowledge graph" checkbox is disabled, because the summary drops
-   who said what; the summary itself is still shown.
-4. **Pick a Thinking Level** (optional): "Model default" uses each model's built-in
-   thinking level; Minimal/Low/Medium/High/Extra high trade speed for extraction quality.
-   Only the levels the selected model supports are listed (see the table below). The
-   built-in level is High on `gemini-helium` and `gemini-4-neon`, Medium on
-   `gemini-4-carbon` and Minimal on `gemini-3.5-flash-lite`. Extra high can overthink
-   simple extraction, so prefer High or lower. If you switch to a model that does not
-   support the selected level, it resets to "Model default". The setting applies to
-   knowledge graph extraction only:
-   the executive summary and chat always use the model's built-in level. Picking
-   Low or Medium on the default model makes the graph extraction call cheaper.
-   The sidebar's "Use executive summary to build knowledge graph" checkbox is **off**
-   by default: the graph is built from your full text, which keeps the dates, numbers,
-   and reasons that fill each node's and relationship's `context`. Turn it on for a
-   higher-level graph built from the summary (most fine detail is lost that way).
-5. **Input Text**: Either:
-   - Upload a text file (`.txt`, `.md`) using the file uploader
-   - Paste text directly into the text area
-6. **Extract**: Click "Extract" to generate the knowledge graph
-7. **View Results**: Explore four tabs:
-   - **Summary**: Document summary
-   - **Graph**: Interactive graph (drag, zoom, hover for details). Use the
-     relationship-type filter (bottom-left) to show or hide edges by type, with
-     "All"/"None" shortcuts. Filtering hides edges without disturbing the layout.
-   - **Raw data**: Tables of nodes and relationships (grouped and sorted by
-     relationship type, then source, then target), plus full JSON in the same order
-   - **Statistics**: Counts and distributions
+1. Enter your Gemini API key in the sidebar if it is not in `.env`.
+2. Select a model:
+   - `gemini-3.5-flash-lite` is the fastest and cheapest.
+   - `gemini-helium` is the default. It is fast, uses few tokens and suits everyday texts.
+   - `gemini-4-neon` is a frontier model that responds fast. It needs the paid tier.
+   - `gemini-4-carbon` is the most capable and reasons the most. It needs the paid tier.
+3. Choose an input type, either `Document` (default) or `Transcript (meeting, video, podcast)`.
+   See [Transcripts](#transcripts). Transcript mode disables the "Use executive summary to build
+   knowledge graph" checkbox, because a summary drops who said what. The app still shows the summary.
+4. Pick a thinking level if you want one. "Model default" uses the model's built-in level, which is
+   High on `gemini-helium` and `gemini-4-neon`, Medium on `gemini-4-carbon` and Minimal on
+   `gemini-3.5-flash-lite`.
+   - A higher level takes longer and can extract better. Extra high can overthink a simple text, so
+     prefer High or lower.
+   - The sidebar lists the levels the selected model supports. See the table under
+     [Available models](#available-models). If you switch to a model that lacks the selected level,
+     the level resets to "Model default".
+   - The level applies to graph extraction. The executive summary and chat use the built-in level.
+   - Low or Medium on the default model makes graph extraction cheaper.
 
-   Below the tabs, the **Chat** section lets you ask questions about the document;
-   answers come from the original source text. Each answer ends with an **Evidence**
-   section: verbatim quotes from the document, and any fact taken from the
-   relationship list listed separately, so you can see where each claim came from. The quotes are
-   written by the model and can occasionally be inexact, so check anything important
-   against the source.
-8. **Export**: Download HTML visualization or JSON data
-9. **Clear**: Reset everything and start over
+   The "Use executive summary to build knowledge graph" checkbox is off by default. Nodus then builds
+   the graph from your full text, which keeps the dates, numbers and reasons that fill each `context`.
+   If you turn it on, Nodus builds a higher-level graph from the summary and loses most fine detail.
+5. Upload a `.txt` or `.md` file, or paste text into the text area.
+6. Click "Extract" to generate the graph.
+7. View the results in four tabs:
+   - Summary shows the document summary.
+   - Graph shows the interactive graph. You can drag, zoom and hover for details. The filter at the
+     bottom left shows or hides relationships by type, with "All" and "None" shortcuts. Filtering
+     does not move the nodes.
+   - Raw data shows tables of nodes and relationships, plus the full JSON. Relationships are sorted
+     by type, then source, then target.
+   - Statistics shows counts and distributions.
 
-### Example Text
+   Below the tabs, the Chat section answers questions about the document from the original text.
+   Each answer ends with an Evidence section. It quotes the document and lists separately any fact
+   taken from the relationship list. The model writes the quotes and can get them wrong, so check
+   important ones against the source.
+8. Download the HTML graph or the JSON data.
+9. Click "Clear" to reset and start over.
+
+### Example text
 
 Try this sample text:
 
@@ -127,16 +127,16 @@ Alice enjoys hiking in her free time and often visits Yosemite National Park on 
 She graduated from Stanford University with a degree in Computer Science in 2012.
 ```
 
-## Project Structure
+## Project structure
 
 ```
 Nodus/
 ├── src/nodus/
 │   ├── models.py          # Pydantic models (Node, Relationship, KnowledgeGraph)
-│   ├── extractor.py       # Gemini API integration for extraction
-│   ├── visualizer.py      # PyVis-based graph visualization
+│   ├── extractor.py       # Gemini API calls for extraction
+│   ├── visualizer.py      # PyVis graph drawing
 │   ├── app.py             # Streamlit web application
-│   ├── settings.py        # Configuration and settings management
+│   ├── settings.py        # Configuration and settings
 │   └── main.py            # Application entry point
 ├── pyproject.toml         # Project metadata and dependencies
 ├── uv.lock                # Locked dependency versions
@@ -144,75 +144,71 @@ Nodus/
 └── README.md              # This file
 ```
 
-## Core Architecture
+## Core architecture
 
-### 1. Extraction Layer (`extractor.py`)
-- Uses Google Gemini API with structured JSON output
-- Enforces strict formatting rules (lowercase IDs, uppercase relationship types)
-- Handles coreference resolution for entity consistency
-- Returns validated `KnowledgeGraph` objects
+### 1. Extraction (`extractor.py`)
+- Asks Gemini for JSON that follows a schema.
+- Requires lowercase ids and uppercase relationship types.
+- Tells the model to use one node for each entity, even when the text names it in several ways.
+- Returns a validated `KnowledgeGraph`.
 
-### 2. Data Models (`models.py`)
-- **Node**: Entity with `id`, `label`, `type`, optional `context`
-- **Relationship**: Connection with `id`, `type`, `source_node_id`, `target_node_id`, optional `context`
-- **KnowledgeGraph**: Container with nodes and relationships
-- Auto-generates labels and deduplicates relationships
-- `context` holds a short (≤200 char) supporting detail - a date, number, quote fragment, or
-  key nuance from the source text - when the LLM finds one worth keeping beyond the bare
-  label/type/relationship fact. It's optional and often absent; shown in graph tooltips, the
-  Raw Data tables. It is not sent to Chat, which gets only the relationship list.
+### 2. Data models (`models.py`)
+- A `Node` has `id`, `label`, `type` and an optional `context`.
+- A `Relationship` has `id`, `type`, `source_node_id`, `target_node_id` and an optional `context`.
+- A `KnowledgeGraph` holds the nodes and relationships.
+- The models generate missing labels and remove duplicate relationships.
+- `context` is a supporting detail of up to 200 characters, such as a date, number or short quote.
+  The model fills it when the text has something to add, and it is often empty. Graph tooltips and
+  the Raw data tables show it. Chat does not receive it, only the relationship list.
 
-### 3. Visualization Layer (`visualizer.py`)
-- Creates interactive HTML visualizations using PyVis
-- Consistent color-coding: a fixed color per node type (per theme); relationship colors are derived from a hash of the type name
-- Configurable themes (dark/light), physics simulation
-- Filters self-referencing and invalid relationships
-- Relationship-type filter overlay to show/hide edges by type without moving nodes
+### 3. Drawing (`visualizer.py`)
+- Creates interactive HTML graphs with PyVis.
+- Gives each node type a fixed color in each theme. A relationship's color comes from a hash of its
+  type name.
+- Offers dark and light themes and a physics simulation.
+- Leaves out self-referencing and invalid relationships.
+- Adds a filter that shows or hides relationships by type without moving nodes.
 
-### 4. Web Interface (`app.py`)
-- Streamlit-based UI with session state management
-- File upload support for text files
-- Four-tab results view (Summary, Visualization, Raw Data, Statistics), plus a Chat
-  section below the tabs
-- Chat: ask natural-language questions answered from the original source text, with
-  a compact list of the extracted relationships as a consistency aid for entity names
-- Export functionality (HTML, JSON)
+### 4. Web interface (`app.py`)
+- A Streamlit app that keeps its state between reruns.
+- Accepts uploaded text files.
+- Shows the Summary, Graph, Raw data and Statistics tabs, with Chat below them.
+- Chat answers from the original text. It also gets the list of extracted relationships, which helps
+  it name entities consistently.
+- Exports HTML and JSON.
 
 ## Configuration
 
-### Available Models
+### Available models
 
-The application supports four curated Gemini models, listed fastest to most capable:
+Nodus supports four Gemini models, listed from fastest to most capable.
 
-| Model | Best For | Thinking levels | Free tier |
+| Model | Best for | Thinking levels | Free tier |
 |-------|----------|-----------------|-----------|
 | `gemini-3.5-flash-lite` | Quick extractions, small texts, lowest cost | minimal (default), low, medium, high | Yes |
 | `gemini-helium` | Everyday texts, balanced speed and quality (default) | minimal, low, medium, high (default), xhigh | Yes |
 | `gemini-4-neon` | Complex texts that need frontier-level reasoning, fast | low, medium, high (default), xhigh | No |
 | `gemini-4-carbon` | The hardest texts, highest accuracy | low, medium (default), high | No |
 
-If `GEMINI_MODEL` names a model that is not in this list (for example the retired
-`gemini-4-hydrogen`), the app falls back to `gemini-helium`. Setting `THINKING_LEVEL` to a
-level the configured model does not support is rejected at startup.
+If `GEMINI_MODEL` names a model outside this list, such as the retired `gemini-4-hydrogen`, the app
+uses `gemini-helium`. The app rejects at startup a `THINKING_LEVEL` that the model does not support.
 
 ### Transcripts
 
-Choose `Transcript (meeting, video, podcast)` as the input type (or set
-`INPUT_TYPE=transcript`) when the text is a conversation or a talk. The result is an
-overview, not a record of every sentence: it aims for roughly 10 to 30 statements, decisions and
-action items for an hour of conversation.
+Choose `Transcript (meeting, video, podcast)` as the input type, or set `INPUT_TYPE=transcript`,
+when the text is a conversation or a talk. The result is an overview, not a record of every sentence.
+Nodus aims for about 10 to 30 statements, decisions and action items for an hour of conversation.
 
 The graph contains:
 
-- People, with their role, title and company when the transcript states them. Who a
-  person is comes only from the transcript.
-- Important statements, decisions and action items as their own nodes, linked to the
-  speaker (`STATED`, `PROPOSED`, `RAISED`, `ASKED`, `DECIDED`, `COMMITTED_TO`, and so on)
-  and, with `ABOUT`, to what they concern.
-- Timestamps, when the transcript has them, at the end of a node's detail line (the
-  node's `context`).
+- People, with their role, title and company when the transcript states them. Nodus takes this from
+  the transcript alone.
+- Important statements, decisions and action items as their own nodes. Each links to its speaker
+  (`STATED`, `PROPOSED`, `RAISED`, `ASKED`, `DECIDED`, `COMMITTED_TO` and so on) and, with `ABOUT`,
+  to what it concerns.
+- Timestamps, when the transcript has them, at the end of a node's `context`.
 
-Nodus works out how speakers are marked from the text; no fixed format is required.
+Nodus works out from the text how speakers are marked. It requires no fixed format.
 
 | Transcript | Who said what | Who a person is |
 |---|---|---|
@@ -220,12 +216,11 @@ Nodus works out how speakers are marked from the text; no fixed format is requir
 | Timeline only, one speaker | Works; everything belongs to the presenter | Works if they introduce themselves |
 | Timeline only, several speakers | Partial; only where the conversation makes it obvious | Works for anyone introduced or named |
 
-Nodus never guesses a speaker. An important statement whose speaker cannot be
-identified is kept, linked to its topic, and marked `speaker not identified` in its
-detail line. A speaker link is kept only if both of its ends match an existing node
-by id or by name (treating case, spaces and punctuation as equivalent; no fuzzy matching). Links
-that do not are dropped during graph repair and counted in the repair caption
-("dropped N unverifiable speaker link(s)").
+Nodus never guesses a speaker. It keeps an important statement with an unknown speaker, links it to
+its topic and writes `speaker not identified` in its `context`. It keeps a speaker link only if both
+ends match an existing node by id or name. Case, spaces and punctuation are ignored, and there is no
+fuzzy matching. Graph repair drops the other speaker links and reports them in its caption as
+"dropped N unverifiable speaker link(s)".
 
 Transcript mode adds four node types:
 
@@ -238,101 +233,92 @@ Document mode never uses these types.
 
 Known limits:
 
-- Names are only as good as the transcription; a misspelled name becomes a separate or
-  wrong person.
+- A misspelled name in the transcript becomes a separate or wrong person.
 - With no speaker marks and several speakers, attribution is partial at best.
-- A name that is never spoken in the recording is never known.
-- The 100,000-character input cap is about an hour of speech.
-- Chat answers from the transcript text and is not bound by the graph's attribution rule; on
-  transcripts without speaker marks, check who-said-what answers against the recording.
+- Nodus cannot know a name that nobody says in the recording.
+- The 100,000-character input limit is about an hour of speech.
+- Chat answers from the transcript and does not follow the graph's attribution rule. On transcripts
+  without speaker marks, check who said what against the recording.
 
 Sample transcripts to try are in `tests/fixtures/transcript_*.txt`.
 
-### Visualization Themes
+### Themes
 
-Set in `.env` or modify in code:
-- `light` - White background
-- `dark` - Dark background (default)
+Set `VIZ_THEME` in `.env`, or change it in code.
+- `light` has a white background.
+- `dark` has a dark background. It is the default.
 
-### Content Safety
+### Content safety
 
-Nodus calls Gemini via the Interactions API, which does not currently support
-the adjustable `safety_settings` (harassment, hate speech, sexually explicit,
-dangerous content). Only Gemini's always-on core protections (e.g. child
-safety) apply; the adjustable filters default to **Off**. Keep this in mind if
-you're feeding it untrusted or user-submitted text.
+Nodus calls Gemini through the Interactions API, which does not support the adjustable
+`safety_settings` for harassment, hate speech, sexually explicit and dangerous content. Those filters
+default to Off. Only Gemini's always-on core protections, such as child safety, apply. Keep this in
+mind if you send it untrusted or user-submitted text.
 
-### Chat Data Retention
+### Chat data retention
 
-Knowledge graph extraction calls use `store=False` (see `extractor.py`) so
-Gemini doesn't retain your document text or extracted graph server-side.
-Chat is a deliberate exception: it uses `store=True` so Gemini can
-keep the conversation in a server-side thread across follow-up questions
-instead of resending context every turn in the request (follow-up turns still
-replay the stored conversation server-side, so the document counts as input
-tokens on every turn even though it isn't re-sent). This means chat conversations are
-retained by Gemini for the standard Interactions API retention window (55
-days on the paid tier, 1 day on the free tier).
+Graph extraction uses `store=False` (see `extractor.py`), so Gemini does not keep your text or graph.
 
-Chat sends the **full original source text** (not just the extracted
-graph) on the first question of each session, so Gemini retains your raw
-document content for that retention window while you're using Chat - a bigger tradeoff than earlier versions of this app made, when chat
-sent only the structured graph. Extraction and chat are otherwise
-independent - the retention tradeoff only applies while you're actively
-using Chat, and starts fresh (a new server-side thread) every time
-you re-extract or click Clear.
+Chat uses `store=True`, so Gemini keeps the conversation on its servers for follow-up questions.
+Gemini keeps it for 55 days on the paid tier and 1 day on the free tier.
 
-With the current `google-genai` SDK, a response that reaches the per-request output
-limit is continued automatically with follow-up requests. This is rare for typical
-documents, but each follow-up request is billed for its input again.
+The first question of a chat session sends the full source text, not only the graph. Gemini keeps
+that text for the same period. Earlier versions of this app sent only the graph. Follow-up questions
+do not send the document again, but Gemini replays it on its servers, so it counts as input tokens on
+every turn. This applies when you use Chat. Extracting again or clicking "Clear" starts a new
+conversation.
+
+The current `google-genai` SDK continues a response that reaches the output limit by sending
+follow-up requests. This is rare for typical documents. Each follow-up request bills the input again.
 
 ## Development
 
-### Project Dependencies
+### Project dependencies
 
-- **google-genai**: Google Gemini API client
-- **pydantic**: Data validation and settings management
-- **pydantic-settings**: Environment variable configuration
-- **pyvis**: Interactive network graph visualization
-- **streamlit**: Web application framework
+- `google-genai` calls the Gemini API.
+- `pydantic` validates data.
+- `pydantic-settings` reads settings from environment variables.
+- `pyvis` draws the interactive graph.
+- `streamlit` runs the web app.
 
-## Docker Deployment
+## Docker deployment
 
-Nodus includes a production-ready Dockerfile using UV and Python 3.13-slim:
+The Dockerfile uses uv and Python 3.13-slim.
 
 ```bash
-# 1. Ensure Docker Desktop is running, then build the image
+# 1. Start Docker Desktop, then build the image
 docker build -t nodus:latest .
 
-# 2. Run with environment variable
+# 2. Run with an environment variable
 docker run -p 8501:8501 -e GEMINI_API_KEY=your_key_here nodus:latest
 
-# 3. Or use .env file
+# 3. Or use your .env file
 docker run -p 8501:8501 --env-file .env nodus:latest
 
-# 4. Access the app at http://localhost:8501
+# 4. Open http://localhost:8501
 ```
 
-**Note**: The `.env` file is excluded from the Docker image for security. Environment variables must be provided at runtime using `-e` or `--env-file`. No rebuild is needed when changing environment variables.
+The Docker image leaves out `.env` for security. Pass environment variables at run time with `-e` or
+`--env-file`. You do not need to rebuild after changing them.
 
 ## Troubleshooting
 
-### API Key Issues
-- Ensure your Gemini API key is valid and has a quota remaining
-- Check that the key is correctly set in `.env` or manually entered in the sidebar
+### API key issues
+- Check that your Gemini API key is valid and has quota left.
+- Check that the key is in `.env` or entered in the sidebar.
 
-### Model Not Available
-- Verify the model name is spelled correctly
-- Some models may have regional restrictions
+### Model not available
+- Check the spelling of the model name.
+- Some models are not available in every region.
 
-### File Upload Errors
-- Ensure files are UTF-8 encoded text files
-- Try converting files to plain text format
+### File upload errors
+- Upload UTF-8 text files.
+- If a file fails, convert it to plain text.
 
-### Visualization Not Loading
-- Check the browser console for JavaScript errors
-- Try disabling browser extensions that block scripts
-- Ensure sufficient RAM for large graphs (100+ nodes)
+### Graph not loading
+- Check the browser console for JavaScript errors.
+- Disable browser extensions that block scripts.
+- Large graphs of 100 or more nodes need more memory.
 
 ## License
 

@@ -1,0 +1,7 @@
+Priya Raman became chief executive of Northwind Robotics in March 2021, after leading its
+hardware division for five years. Northwind, based in Austin, builds warehouse robots. In 2022
+the company acquired Lumen Vision, a computer vision startup founded by Tomas Weber. Weber joined
+Northwind as head of perception and now reports to Raman. Northwind's largest customer is
+Contoso Logistics, which deployed 400 robots across its Rotterdam sites in 2023. Dana Okafor,
+Contoso's operations director, said the rollout cut picking errors by 30 percent. In 2024
+Northwind opened a research lab in Zurich, led by Weber, to work on grasping with robot arms.
